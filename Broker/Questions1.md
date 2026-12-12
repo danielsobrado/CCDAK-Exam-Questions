@@ -25,7 +25,7 @@ Explanation:
 
 2. **Correct**. The setting `log.retention.ms` = 86400000 specifies that logs are retained for 86400000 milliseconds, which is equivalent to 24 hours or one day. This means logs are deleted after one day, regardless of their size, as long as `log.retention.bytes` does not impose a stricter limit, which in this case, it does not (`log.retention.bytes` = -1).
 
-3. **Incorrect**. This statement misinterprets the settings. Kafka does not use both `log.retention.ms` and `log.retention.bytes` to determine a "whichever comes first" policy. Instead, both conditions must be met for a log segment to be eligible for deletion. Given `log.retention.bytes` = -1, size-based deletion is effectively disabled, leaving time-based deletion as the operative policy. 
+3. **Incorrect**. This statement incorrectly claims that Kafka requires both conditions to be met. In reality, if both log.retention.ms and log.retention.bytes are set to finite values, Kafka deletes segments based on either condition (whichever comes first). However, in this specific scenario, log.retention.bytes is -1 (no limit). This disables size-based deletion entirely, leaving only the time-based policy (log.retention.ms = 1 day) as the operative rule.
 
 4. **Incorrect**. The statement that logs are retained indefinitely is wrong because `log.retention.ms` is explicitly set to a finite duration (86400000 ms or 1 day), dictating a time-based retention policy. The `-1` value for `log.retention.bytes` means there is no size limit on log retention, but it does not affect or override the time-based retention set by `log.retention.ms`.
 

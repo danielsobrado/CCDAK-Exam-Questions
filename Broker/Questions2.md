@@ -101,12 +101,12 @@ A Kafka broker is configured with the following settings:
 - `num.replication.fetchers=4`
 - `replica.fetch.max.bytes=1048576`
 
-What is the maximum amount of data that can be fetched by the broker for replication purposes in a single request?
+What is the maximum amount of data a single replication fetcher thread will fetch for one partition in a single fetch request?
 
 1. 1 MB
 2. 4 MB
-3. 1048576 bytes
-4. 4194304 bytes
+3. 256 KB
+4. 16 MB
 
 Choose the correct answer.
 
@@ -116,15 +116,11 @@ Choose the correct answer.
 The correct answer is **1. 1 MB**.
 
 Explanation:
-The maximum amount of data that can be fetched by the broker for replication purposes in a single request is determined by the `replica.fetch.max.bytes` configuration.
+`replica.fetch.max.bytes` is the maximum number of bytes of messages to attempt to fetch for each partition. Here it is set to 1048576 bytes, which is 1 MB (1024 * 1024 bytes).
 
-In this case, `replica.fetch.max.bytes` is set to 1048576, which is equal to 1 MB (1024 * 1024 bytes).
+The `num.replication.fetchers` setting specifies the number of fetcher threads used to replicate messages from leaders. It increases replication parallelism (and therefore total throughput), but it does not multiply the per-partition limit: each fetcher thread still fetches at most `replica.fetch.max.bytes` for a given partition in one request. So the answer is not 4 MB.
 
-The `num.replication.fetchers` setting specifies the number of fetcher threads used to replicate messages from the leader. However, it does not directly impact the maximum amount of data that can be fetched in a single request.
-
-Each fetcher thread can fetch up to `replica.fetch.max.bytes` of data in a single request. So, even though there are 4 fetcher threads (`num.replication.fetchers=4`), each thread is still limited by the `replica.fetch.max.bytes` value.
-
-Therefore, the maximum amount of data that can be fetched by the broker for replication purposes in a single request is 1 MB, as specified by `replica.fetch.max.bytes`.
+Note: a fetch request can cover several partitions, and Kafka may return a batch larger than the limit for a partition to ensure progress when a single batch exceeds it, so this is a per-partition target, not a hard cap on the whole response.
 
 </details>
 

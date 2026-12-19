@@ -226,21 +226,18 @@ What is the relationship between `linger.ms` and `request.timeout.ms` in the Kaf
 <details>
 <summary>Response:</summary> 
 
-**Answer:** C
+**Answer:** D
 
 **Explanation:**
-While `linger.ms` and `request.timeout.ms` both relate to the timing of when the Kafka producer sends data, they control different aspects and their values should be coordinated:
+`linger.ms` and `request.timeout.ms` control independent aspects of producer behaviour:
 
-- `linger.ms` controls the maximum amount of time a batch will wait before being sent to the broker. A higher value can increase batching and thus throughput, at the cost of some latency.
-- `request.timeout.ms` controls the maximum amount of time the producer will wait for a response from the broker before considering the request failed.
+- `linger.ms` controls how long the producer waits to accumulate a batch before sending it. A higher value can increase batching and thus throughput, at the cost of some latency.
+- `request.timeout.ms` controls how long the producer waits for a response from the broker once a request has been sent, before considering that request failed and retrying it.
 
-It's important that `request.timeout.ms` is set higher than `linger.ms`. If `request.timeout.ms` is lower, the producer might timeout a request before the `linger.ms` period is over, leading to failed sends and potential data loss.
-
-A good rule of thumb is to set `request.timeout.ms` to be at least a few seconds higher than `linger.ms`, to account for potential network or broker latencies on top of the expected linger time.
+There is no requirement that `request.timeout.ms` be greater than `linger.ms`: the request timeout only starts when the batch is actually sent, so time spent lingering does not consume it. The setting that must cover both is `delivery.timeout.ms`, which bounds the total time from `send()` returning to success or failure being reported, and must be at least `linger.ms` + `request.timeout.ms`.
 
 - A is incorrect because the settings control different things.
-- B is incorrect because it's the other way around.
-- D is incorrect because while the settings do control independent things, their values should be coordinated.
+- B and C are incorrect because neither value has to be higher than the other; they apply to different phases (batching before send vs. waiting for the response after send).
 
 </details>
 

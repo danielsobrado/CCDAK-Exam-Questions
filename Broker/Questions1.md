@@ -65,9 +65,9 @@ Explanation:
 </details>
 
 ## Question 3:
-In a Kafka cluster, the Controller is a critical component for managing cluster state. Which of the following statements accurately describe the role and election of the Controller? (Select two)
+In a modern Kafka cluster (KRaft mode, the default since Kafka 3.3 and the only mode in Kafka 4.0+), the Controller is a critical component for managing cluster state. Which of the following statements accurately describe the role and election of the Controller? (Select two)
 
-1. Elected by broker majority.
+1. Elected by majority vote of the KRaft controller quorum.
 2. Elected by Zookeeper ensemble.
 3. Responsible for partition leader election.
 4. Manages consumer group offsets.
@@ -78,13 +78,13 @@ Choose the correct answers.
 <details>
 <summary>Response:</summary>
 
-The correct answers are **2. Elected by Zookeeper ensemble.** and **3. Responsible for partition leader election.**
+The correct answers are **1. Elected by majority vote of the KRaft controller quorum.** and **3. Responsible for partition leader election.**
 
 ### Explanation:
 
-1. **Incorrect**. The Controller in a Kafka cluster is not elected by a broker majority. The election process is not based on a majority vote among the brokers themselves.
+1. **Correct**. In KRaft mode the controllers form a Raft quorum. The active controller is elected by majority vote of that controller quorum (in combined mode the same nodes act as brokers and controllers, so it can look like a broker majority, but it is the controller quorum that votes). If the active controller fails, the remaining quorum members elect a new one, which requires a majority of the quorum to be available.
 
-2. **Correct**. The Controller is elected by the Zookeeper ensemble. Kafka uses Zookeeper to manage cluster metadata and to perform leader election for the controller. When the current Controller fails or loses connection to Zookeeper, a new Controller is elected by Zookeeper from among the live members of the cluster.
+2. **Incorrect** for KRaft clusters. This describes the legacy ZooKeeper-based mode (removed in Kafka 4.0), where brokers raced to create an ephemeral `/controller` znode in ZooKeeper and the winner became controller.
 
 3. **Correct**. One of the primary responsibilities of the Controller is to manage partition leader elections. When a partition leader fails, the Controller is responsible for choosing a new leader from the set of in-sync replicas (ISRs) and updating the cluster metadata accordingly.
 
@@ -92,7 +92,7 @@ The correct answers are **2. Elected by Zookeeper ensemble.** and **3. Responsib
 
 5. **Incorrect**. Automatically assigning replicas to brokers based on load is not directly managed by the Controller. Replica assignment is typically done at topic creation time or during manual rebalancing operations. While the Controller does manage some aspects of replica management, such as initiating reassignment tasks, the automatic balancing of load is not a direct responsibility of the Controller but can be achieved through tools like Kafka's built-in partition reassignment tool or third-party solutions.
 
-Note: While this answer describes the traditional Kafka deployment using Zookeeper, newer versions of Kafka (with KIP-500/KRaft) can operate without Zookeeper, using a different controller election mechanism.
+Note: In the legacy ZooKeeper-based mode (removed in Kafka 4.0), the controller was instead elected through ZooKeeper, and statement 2 would have been correct. Current Kafka and Confluent Platform versions use KRaft, where the controller quorum majority elects the active controller.
 
 </details>
 

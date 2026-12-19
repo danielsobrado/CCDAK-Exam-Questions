@@ -62,10 +62,12 @@ There are four consumers C1, C2, C3, C4 belonging to the same group G subscribed
 **Explanation:**
 With the Round Robin Assignor, partitions are assigned to consumers sequentially, one by one, going around all the consumers repeatedly. In this case, the assignment will be:
 
+The RoundRobinAssignor takes all partitions of all subscribed topics as one ordered list (T1-0, T1-1, T1-2, T2-0, T2-1) and deals them to the consumers in turn:
+
 - C1: T1-0, T2-1
-- C2: T1-1, T2-0
+- C2: T1-1
 - C3: T1-2
-- C4: (no partitions)
+- C4: T2-0
 
 So partition 2 from topic T1 will be assigned to consumer C3.
 

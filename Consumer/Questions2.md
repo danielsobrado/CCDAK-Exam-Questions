@@ -75,21 +75,16 @@ What is the default behavior of the auto.offset.reset configuration in Kafka con
 <details>
 <summary>Response:</summary> 
 
-**Answer:** C
+**Answer:** B
 
 **Explanation:**
-In Kafka consumers, the auto.offset.reset configuration determines the behavior when no committed offset is found for a partition. By default, if auto.offset.reset is not explicitly set, the consumer will throw an exception if it tries to consume from a partition without a committed offset.
+The default value of `auto.offset.reset` is `latest`. When there is no committed offset for a partition (or the committed offset is out of range), the consumer starts from the latest offset, so it only receives records produced after it starts.
 
-The default behavior is designed to prevent accidental data loss or duplicate processing. If a consumer starts consuming from a partition without a committed offset, it may miss messages or consume messages that have already been processed by another consumer.
+The other values are:
+- `earliest`: start from the earliest available offset, reprocessing the whole partition.
+- `none`: throw an exception if no committed offset is found. This is option C, but it is not the default; you have to set it explicitly.
 
-To change this behavior, you can explicitly set the auto.offset.reset configuration to one of the following values:
-
-- "earliest": The consumer will start consuming from the earliest available offset in the partition if no committed offset is found. This ensures that the consumer processes all messages from the beginning of the partition.
-- "latest": The consumer will start consuming from the latest offset in the partition if no committed offset is found. This means that the consumer will only process new messages that arrive after it starts consuming.
-
-It's important to carefully consider the appropriate value for auto.offset.reset based on your application's requirements. Setting it to "earliest" may result in reprocessing messages, while setting it to "latest" may skip messages that were produced before the consumer started.
-
-If you want to avoid exceptions and have more control over the starting offset, you can use the Kafka consumer's seek() method to manually set the offset before starting consumption.
+This only applies when there is no valid committed offset. If the group has a committed offset within the retained range, consumption resumes from there regardless of this setting.
 
 </details>
 
@@ -289,26 +284,24 @@ Zero-copy is not primarily focused on security (option C) or parallelism (option
 
 ## Question 20
 
-What is the purpose of the `isolation.level` setting in the Kafka consumer configuration?
+What is the difference between `max.poll.interval.ms` and `session.timeout.ms` in a Kafka consumer?
 
-- A. To specify the maximum number of records to fetch in a single request
-- B. To control the visibility of transactional messages
-- C. To determine the behavior of the consumer when it encounters an invalid offset
-- D. To set the maximum amount of time the consumer will wait for new messages
+- A. `max.poll.interval.ms` is the maximum delay between poll() calls before the consumer is considered failed; `session.timeout.ms` is how long the group coordinator waits for heartbeats before removing the consumer
+- B. They are two names for the same timeout, and only one needs to be set
+- C. `max.poll.interval.ms` controls how often offsets are auto-committed; `session.timeout.ms` controls how long a fetch request may block
+- D. `max.poll.interval.ms` applies only to producers; `session.timeout.ms` applies only to consumers
 
 <details>
 <summary>Response:</summary> 
 
-**Answer:** B
+**Answer:** A
+
 **Explanation:**
-The `isolation.level` setting in the Kafka consumer configuration is used to control the visibility of transactional messages. It determines how the consumer behaves when reading messages that are part of a transaction. There are two possible values for `isolation.level`:
+The two timeouts detect different kinds of failure:
 
-1. `read_uncommitted` (default): With this isolation level, the consumer will read all messages, including transactional messages that are not yet committed. It may read messages from aborted transactions.
+- `session.timeout.ms` (default 45s in recent versions) is about liveness: the consumer sends heartbeats from a background thread, and if the group coordinator receives none within this timeout, the consumer is removed from the group and its partitions are reassigned.
+- `max.poll.interval.ms` (default 5 minutes) is about processing progress: it is the maximum delay allowed between calls to `poll()`. If your processing of a batch takes longer than this, the consumer is considered failed, leaves the group, and a rebalance happens, even though heartbeats may still be flowing.
 
-2. `read_committed`: With this isolation level, the consumer will only read messages that are not part of ongoing transactions and messages that are part of committed transactions. It will wait for transactions to be committed before making the messages visible to the consumer.
-
-The `isolation.level` setting allows you to control the consistency and visibility of transactional messages consumed by the consumer.
-
-
+So a consumer that is alive but stuck processing will trip `max.poll.interval.ms`, while a consumer whose process died or lost network connectivity will trip `session.timeout.ms`. If processing is slow, reduce `max.poll.records` or raise `max.poll.interval.ms`.
 
 </details>

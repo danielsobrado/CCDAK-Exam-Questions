@@ -176,14 +176,12 @@ What is the purpose of the `consumer.request.timeout.ms` configuration parameter
 <details>
 <summary>Response:</summary> 
 
-**Answer:** C
+**Answer:** B
 
 **Explanation:**
-The `consumer.request.timeout.ms` configuration parameter in the Kafka REST Proxy is used to set the maximum time to keep a consumer instance alive without further requests. It determines how long a consumer instance can remain idle before it is automatically closed by the REST Proxy.
+`consumer.request.timeout.ms` is the maximum time the REST Proxy waits for a response from the Kafka broker for a single consumer request (for example, a poll/fetch request) before timing that request out.
 
-When a consumer is created through the REST Proxy, it is associated with a specific consumer instance. If no further requests are made to that consumer instance within the specified timeout period, the REST Proxy considers the consumer instance to be inactive and closes it to free up resources.
-
-This configuration helps manage the lifecycle of consumer instances and prevents idle consumers from consuming resources unnecessarily.
+Do not confuse it with `consumer.instance.timeout.ms`, which is the maximum idle time before a consumer instance created through the REST Proxy is automatically closed if no further requests are made to it. Option C describes `consumer.instance.timeout.ms`, not `consumer.request.timeout.ms`.
 
 </details>
 

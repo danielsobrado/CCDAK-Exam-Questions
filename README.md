@@ -6,7 +6,7 @@ Have in mind that I started by asking AI the questions above while practicing sp
 
 These questions are not actual exam questions or even questions that are comparable to them, but they will help you pass the test because they will help you learn the terms and become proficient in the material. They benefited me and other people who provided feedback by pointing out incorrect questions and providing clarifications. Thank you so much, everyone.
 
-You can prepare on the [theory of CCDAK here] (https://www.danielsobrado.com/blog/guide-ccdak-concluent-kafka-developer-certification/)
+You can prepare on the [theory of CCDAK here](https://www.danielsobrado.com/blog/guide-ccdak-concluent-kafka-developer-certification/)
 
 ### Broker
 
